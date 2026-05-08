@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}All Transactions{% endblock %}
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+    <p style="color:var(--muted);font-size:14px;">{{ transactions|length }} total transactions</p>
+    <a href="/add" class="btn btn-primary"><i class="fas fa-plus"></i> Add New</a>
+</div>
+
+<div class="card">
+    {% if transactions %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td style="color:var(--muted);font-size:12px;">{{ loop.index }}</td>
+            <td>{{ t['description'] or '—' }}</td>
+            <td>
+                <span style="background:rgba(124,58,237,0.15);color:#a78bfa;padding:4px 10px;border-radius:50px;font-size:11px;">
+                    {{ t['category'] }}
+                </span>
+            </td>
+            <td>
+                <span class="badge {{ t['type'] }}">
+                    {{ '↓' if t['type'] == 'income' else '↑' }} {{ t['type'].title() }}
+                </span>
+            </td>
+            <td style="font-weight:600;color:{{ 'var(--green)' if t['type'] == 'income' else 'var(--red)' }}">
+                {{ '+' if t['type'] == 'income' else '-' }}PKR {{ "{:,.0f}".format(t['amount']) }}
+            </td>
+            <td style="color:var(--muted);font-size:12px;">{{ t['date'][:16] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:60px;color:var(--muted);">
+        <i class="fas fa-inbox" style="font-size:40px;margin-bottom:16px;opacity:0.3;display:block;"></i>
+        <p style="margin-bottom:16px;">No transactions yet</p>
+        <a href="/add" class="btn btn-primary"><i class="fas fa-plus"></i> Add First Transaction</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

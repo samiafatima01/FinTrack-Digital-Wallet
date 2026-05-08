@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Add Transaction{% endblock %}
+{% block content %}
+
+<div style="max-width:560px;">
+    <div class="card">
+        <h2 style="font-family:'Syne',sans-serif;font-size:18px;margin-bottom:6px;">New Transaction</h2>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:28px;">Record your income or expense</p>
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Transaction Type</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <label style="cursor:pointer;">
+                        <input type="radio" name="type" value="income" required style="display:none;" id="inc">
+                        <div class="type-btn" onclick="selectType('income')" id="btn-income"
+                             style="padding:14px;border-radius:10px;border:1px solid var(--border);text-align:center;transition:all 0.2s;color:var(--muted);">
+                            <div style="font-size:20px;margin-bottom:4px;">💰</div>
+                            <div style="font-size:13px;font-weight:600;">Income</div>
+                        </div>
+                    </label>
+                    <label style="cursor:pointer;">
+                        <input type="radio" name="type" value="expense" id="exp" style="display:none;">
+                        <div class="type-btn" onclick="selectType('expense')" id="btn-expense"
+                             style="padding:14px;border-radius:10px;border:1px solid var(--border);text-align:center;transition:all 0.2s;color:var(--muted);">
+                            <div style="font-size:20px;margin-bottom:4px;">💸</div>
+                            <div style="font-size:13px;font-weight:600;">Expense</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Category</label>
+                <select name="category" required>
+                    <option value="">Select category...</option>
+                    <optgroup label="Income">
+                        <option value="Salary">Salary</option>
+                        <option value="Freelance">Freelance</option>
+                        <option value="Business">Business</option>
+                        <option value="Transfer">Transfer Received</option>
+                        <option value="Other Income">Other Income</option>
+                    </optgroup>
+                    <optgroup label="Expense">
+                        <option value="Food">Food & Dining</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Bills">Bills & Utilities</option>
+                        <option value="Education">Education</option>
+                        <option value="Health">Health</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Transfer">Transfer Sent</option>
+                        <option value="Other">Other</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (PKR)</label>
+                <input type="number" name="amount" placeholder="0.00" min="1" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+                <label>Description (optional)</label>
+                <input type="text" name="description" placeholder="What was this for?">
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:8px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">
+                    <i class="fas fa-plus"></i> Add Transaction
+                </button>
+                <a href="/dashboard" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.type-btn:hover { border-color: var(--accent) !important; color: var(--text) !important; }
+.type-btn.selected-income { border-color: var(--green) !important; background: rgba(16,185,129,0.1) !important; color: var(--green) !important; }
+.type-btn.selected-expense { border-color: var(--red) !important; background: rgba(239,68,68,0.1) !important; color: var(--red) !important; }
+</style>
+<script>
+function selectType(type) {
+    document.getElementById('btn-income').className = 'type-btn';
+    document.getElementById('btn-expense').className = 'type-btn';
+    document.getElementById('btn-' + type).className = 'type-btn selected-' + type;
+    document.getElementById(type === 'income' ? 'inc' : 'exp').checked = true;
+}
+</script>
+{% endblock %}

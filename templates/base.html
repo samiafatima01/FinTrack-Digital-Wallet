@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack - Smart Digital Wallet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --card: #1a1a26;
+            --border: #2a2a3d;
+            --accent: #7c3aed;
+            --accent2: #06b6d4;
+            --green: #10b981;
+            --red: #ef4444;
+            --text: #f0f0ff;
+            --muted: #6b7280;
+            --gold: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        /* Sidebar */
+        .sidebar {
+            position: fixed; left: 0; top: 0;
+            width: 240px; height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column;
+            padding: 0;
+            z-index: 100;
+        }
+        .logo {
+            padding: 28px 24px;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo span { font-size: 13px; display: block; opacity: 0.6; font-weight: 400; margin-top: 2px; -webkit-text-fill-color: var(--muted); }
+        .nav { padding: 20px 12px; flex: 1; }
+        .nav a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 16px; border-radius: 10px;
+            color: var(--muted); text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+        .nav a:hover, .nav a.active {
+            background: rgba(124,58,237,0.15);
+            color: var(--text);
+        }
+        .nav a.active { color: #a78bfa; }
+        .nav a i { width: 18px; text-align: center; font-size: 15px; }
+        .nav-section {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--muted); padding: 16px 16px 8px; font-weight: 600;
+        }
+        .sidebar-footer {
+            padding: 16px 12px;
+            border-top: 1px solid var(--border);
+        }
+        .sidebar-footer a {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 16px; border-radius: 10px;
+            color: var(--red); text-decoration: none;
+            font-size: 14px; font-weight: 500;
+            transition: all 0.2s;
+        }
+        .sidebar-footer a:hover { background: rgba(239,68,68,0.1); }
+        /* Main content */
+        .main {
+            margin-left: 240px;
+            min-height: 100vh;
+            background: var(--bg);
+        }
+        .topbar {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--surface);
+            position: sticky; top: 0; z-index: 50;
+        }
+        .topbar h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 20px; font-weight: 700;
+        }
+        .user-chip {
+            display: flex; align-items: center; gap: 10px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 8px 16px; border-radius: 50px;
+            font-size: 13px;
+        }
+        .user-chip .avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700; color: white;
+        }
+        .content { padding: 32px; }
+        /* Cards */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        /* Stat card */
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: ''; position: absolute;
+            top: 0; right: 0;
+            width: 80px; height: 80px;
+            border-radius: 0 16px 0 80px;
+            opacity: 0.15;
+        }
+        .stat-card.purple::before { background: var(--accent); }
+        .stat-card.cyan::before { background: var(--accent2); }
+        .stat-card.green::before { background: var(--green); }
+        .stat-card.gold::before { background: var(--gold); }
+        .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .stat-value { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; }
+        .stat-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 16px; font-size: 18px;
+        }
+        .stat-icon.purple { background: rgba(124,58,237,0.2); color: #a78bfa; }
+        .stat-icon.cyan { background: rgba(6,182,212,0.2); color: var(--accent2); }
+        .stat-icon.green { background: rgba(16,185,129,0.2); color: var(--green); }
+        .stat-icon.gold { background: rgba(245,158,11,0.2); color: var(--gold); }
+        /* Badge */
+        .badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 10px; border-radius: 50px;
+            font-size: 11px; font-weight: 600;
+        }
+        .badge.income { background: rgba(16,185,129,0.15); color: var(--green); }
+        .badge.expense { background: rgba(239,68,68,0.15); color: var(--red); }
+        /* Table */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px 16px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid rgba(42,42,61,0.5); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(124,58,237,0.05); }
+        /* Btn */
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 24px; border-radius: 10px;
+            font-size: 14px; font-weight: 600;
+            cursor: pointer; border: none; text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #6d28d9; transform: translateY(-1px); }
+        .btn-outline {
+            background: transparent; color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-outline:hover { border-color: var(--accent); color: #a78bfa; }
+        /* Form */
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+        input, select, textarea {
+            width: 100%; padding: 12px 16px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 10px; color: var(--text);
+            font-size: 14px; font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--accent);
+        }
+        select option { background: var(--surface); }
+        .alert { padding: 12px 16px; border-radius: 10px; font-size: 13px; margin-bottom: 20px; }
+        .alert.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+        .alert.success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+        /* Chart container */
+        .chart-container { position: relative; height: 200px; }
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card, .stat-card { animation: fadeIn 0.4s ease; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if session.user_id %}
+    <div class="sidebar">
+        <div class="logo">FinTrack<span>Smart Digital Wallet</span></div>
+        <nav class="nav">
+            <div class="nav-section">Main</div>
+            <a href="/dashboard" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-th-large"></i> Dashboard
+            </a>
+            <a href="/transactions" class="{% if request.endpoint == 'transactions' %}active{% endif %}">
+                <i class="fas fa-list"></i> Transactions
+            </a>
+            <div class="nav-section">Actions</div>
+            <a href="/add" class="{% if request.endpoint == 'add_transaction' %}active{% endif %}">
+                <i class="fas fa-plus-circle"></i> Add Transaction
+            </a>
+            <a href="/send_money" class="{% if request.endpoint == 'send_money' %}active{% endif %}">
+                <i class="fas fa-paper-plane"></i> Send Money
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </div>
+    <div class="main">
+        <div class="topbar">
+            <h1>{% block title %}Dashboard{% endblock %}</h1>
+            <div class="user-chip">
+                <div class="avatar">{{ session.user_name[0].upper() }}</div>
+                {{ session.user_name }}
+            </div>
+        </div>
+        <div class="content">{% block content %}{% endblock %}</div>
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

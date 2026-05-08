@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="grid-3" style="margin-bottom:20px;">
+    <div class="stat-card purple">
+        <div class="stat-icon purple"><i class="fas fa-wallet"></i></div>
+        <div class="stat-label">Total Balance</div>
+        <div class="stat-value">PKR {{ "{:,.0f}".format(user['balance']) }}</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-icon green"><i class="fas fa-arrow-down"></i></div>
+        <div class="stat-label">Total Income</div>
+        <div class="stat-value" style="color:var(--green)">PKR {{ "{:,.0f}".format(total_income) }}</div>
+    </div>
+    <div class="stat-card" style="border-color:var(--border)">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.15);color:var(--red)"><i class="fas fa-arrow-up"></i></div>
+        <div class="stat-label">Total Expenses</div>
+        <div class="stat-value" style="color:var(--red)">PKR {{ "{:,.0f}".format(total_expense) }}</div>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:20px;">
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h2 style="font-family:'Syne',sans-serif;font-size:16px;">Spending by Category</h2>
+        </div>
+        {% if categories %}
+        <div class="chart-container"><canvas id="catChart"></canvas></div>
+        {% else %}
+        <div style="text-align:center;padding:40px;color:var(--muted);">
+            <i class="fas fa-chart-pie" style="font-size:32px;margin-bottom:12px;opacity:0.3;"></i>
+            <p>No expense data yet</p>
+        </div>
+        {% endif %}
+    </div>
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <h2 style="font-family:'Syne',sans-serif;font-size:16px;">Monthly Overview</h2>
+        </div>
+        <div class="chart-container"><canvas id="monthChart"></canvas></div>
+    </div>
+</div>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2 style="font-family:'Syne',sans-serif;font-size:16px;">Recent Transactions</h2>
+        <a href="/transactions" class="btn btn-outline" style="padding:8px 16px;font-size:12px;">View All</a>
+    </div>
+    {% if transactions %}
+    <table>
+        <thead><tr><th>Description</th><th>Category</th><th>Type</th><th>Amount</th><th>Date</th></tr></thead>
+        <tbody>
+        {% for t in transactions %}
+        <tr>
+            <td>{{ t['description'] or 'N/A' }}</td>
+            <td><span style="background:rgba(124,58,237,0.15);color:#a78bfa;padding:4px 10px;border-radius:50px;font-size:11px;">{{ t['category'] }}</span></td>
+            <td><span class="badge {{ t['type'] }}">{{ '↓' if t['type'] == 'income' else '↑' }} {{ t['type'].title() }}</span></td>
+            <td style="font-weight:600;color:{{ 'var(--green)' if t['type'] == 'income' else 'var(--red)' }}">
+                {{ '+' if t['type'] == 'income' else '-' }}PKR {{ "{:,.0f}".format(t['amount']) }}
+            </td>
+            <td style="color:var(--muted);font-size:12px;">{{ t['date'][:10] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:40px;color:var(--muted);">
+        <i class="fas fa-inbox" style="font-size:32px;margin-bottom:12px;opacity:0.3;"></i>
+        <p>No transactions yet. <a href="/add" style="color:#a78bfa;">Add one!</a></p>
+    </div>
+    {% endif %}
+</div>
+
+<div style="display:flex;gap:12px;margin-top:20px;">
+    <a href="/add" class="btn btn-primary"><i class="fas fa-plus"></i> Add Transaction</a>
+    <a href="/send_money" class="btn btn-outline"><i class="fas fa-paper-plane"></i> Send Money</a>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+const cats = {{ categories | tojson }};
+const monthly = {{ monthly | tojson }};
+
+if (cats.length > 0) {
+    new Chart(document.getElementById('catChart'), {
+        type: 'doughnut',
+        data: {
+            labels: cats.map(c => c[0]),
+            datasets: [{
+                data: cats.map(c => c[1]),
+                backgroundColor: ['#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444','#8b5cf6','#14b8a6'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'right', labels: { color: '#9ca3af', font: { size: 11 } } } }
+        }
+    });
+}
+
+// Monthly bar chart
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const incomeData = new Array(12).fill(0);
+const expenseData = new Array(12).fill(0);
+monthly.forEach(m => {
+    const idx = parseInt(m[0]) - 1;
+    if (m[1] === 'income') incomeData[idx] = m[2];
+    else expenseData[idx] = m[2];
+});
+
+new Chart(document.getElementById('monthChart'), {
+    type: 'bar',
+    data: {
+        labels: months,
+        datasets: [
+            { label: 'Income', data: incomeData, backgroundColor: 'rgba(16,185,129,0.7)', borderRadius: 4 },
+            { label: 'Expense', data: expenseData, backgroundColor: 'rgba(239,68,68,0.7)', borderRadius: 4 }
+        ]
+    },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#9ca3af', font: { size: 11 } } } },
+        scales: {
+            x: { ticks: { color: '#6b7280', font: { size: 10 } }, grid: { color: 'rgba(42,42,61,0.5)' } },
+            y: { ticks: { color: '#6b7280', font: { size: 10 } }, grid: { color: 'rgba(42,42,61,0.5)' } }
+        }
+    }
+});
+</script>
+{% endblock %}
